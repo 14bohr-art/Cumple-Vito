@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Una sorpresa de cumpleaños</title>
+  <!-- Metadatos para vista previa al compartir el enlace (sin revelar el mensaje, la fecha ni la contraseña) -->
+  <meta name="description" content="Una sorpresa especial de cumpleaños">
+  <meta property="og:title" content="¡Una sorpresa de cumpleaños!">
+  <meta property="og:description" content="Ingresá la contraseña para abrir tu mensaje.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#121c33">
+
+  <!-- Google Fonts con fallbacks seguros -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* Paleta y variables base de la tarjeta */
+    :root {
+      --bg-night: #121c33;
+      --bg-night-soft: #1b2a4a;
+      --cream: #fffaf0;
+      --gold: #f5b942;
+      --coral: #ff6b6b;
+      --teal: #2ec4b6;
+      --ink: #24304a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(245, 185, 66, 0.16), transparent 34%),
+        radial-gradient(circle at 82% 18%, rgba(46, 196, 182, 0.18), transparent 36%),
+        radial-gradient(circle at 50% 88%, rgba(255, 107, 107, 0.16), transparent 40%),
+        linear-gradient(160deg, var(--bg-night) 0%, #192643 55%, #0f172a 100%);
+      color: var(--cream);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-festive {
+      font-family: 'Fredoka', 'Nunito', system-ui, sans-serif;
+    }
+
+    /* Canvas de confeti en pantalla completa */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Capa de globos flotantes decorativos */
+    .balloons-layer {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .balloon {
+      position: absolute;
+      bottom: -140px;
+      width: 56px;
+      height: 70px;
+      border-radius: 50% 50% 48% 48%;
+      opacity: 0.24;
+      animation: floatUp linear infinite;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.25));
+    }
+
+    .balloon::before {
+      content: "";
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      width: 10px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.45);
+      transform: rotate(22deg);
+    }
+
+    .balloon::after {
+      content: "";
+      position: absolute;
+      bottom: -36px;
+      left: 50%;
+      width: 1.5px;
+      height: 36px;
+      background: rgba(255, 250, 240, 0.4);
+      transform: translateX(-50%);
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) translateX(0) rotate(-3deg);
+      }
+      50% {
+        transform: translateY(-58vh) translateX(18px) rotate(4deg);
+      }
+      100% {
+        transform: translateY(-125vh) translateX(-14px) rotate(-3deg);
+      }
+    }
+
+    /* Animación de sacudida ante contraseña incorrecta */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-9px); }
+      36% { transform: translateX(9px); }
+      54% { transform: translateX(-6px); }
+      72% { transform: translateX(6px); }
+      88% { transform: translateX(-3px); }
+    }
+
+    .animate-shake {
+      animation: shake 0.46s ease-in-out;
+    }
+
+    /* Transición de entrada entre pantallas */
+    .screen-enter {
+      animation: fadeScaleIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fadeScaleIn {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Animación de las llamitas de la torta */
+    .flame {
+      transform-origin: center bottom;
+      animation: flicker 1.1s ease-in-out infinite alternate;
+    }
+
+    .flame-delay-1 {
+      animation-delay: 0.2s;
+    }
+
+    .flame-delay-2 {
+      animation-delay: 0.45s;
+    }
+
+    @keyframes flicker {
+      0% {
+        transform: scale(1) rotate(-3deg);
+        opacity: 0.92;
+      }
+      100% {
+        transform: scale(1.14, 0.92) rotate(3deg);
+        opacity: 1;
+      }
+    }
+
+    /* Trencito SVG recorriendo la vía */
+    .train-scene {
+      position: relative;
+      overflow: hidden;
+      height: 76px;
+      border-radius: 1rem;
+      background: linear-gradient(180deg, rgba(18, 28, 51, 0.04) 0%, rgba(46, 196, 182, 0.09) 100%);
+      border: 1px dashed rgba(36, 48, 74, 0.16);
+    }
+
+    .train-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 12px;
+      height: 4px;
+      background: repeating-linear-gradient(
+        90deg,
+        #64748b 0px,
+        #64748b 10px,
+        transparent 10px,
+        transparent 18px
+      );
+      border-top: 2px solid #475569;
+    }
+
+    .train-mover {
+      position: absolute;
+      bottom: 15px;
+      left: -240px;
+      animation: driveTrain 13s linear infinite;
+      will-change: transform;
+    }
+
+    @keyframes driveTrain {
+      0% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(calc(100vw + 280px));
+      }
+    }
+
+    @media (min-width: 768px) {
+      @keyframes driveTrain {
+        0% {
+          transform: translateX(0);
+        }
+        100% {
+          transform: translateX(920px);
+        }
+      }
+    }
+
+    .smoke-puff {
+      animation: puffUp 1.8s ease-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .smoke-puff-2 {
+      animation-delay: 0.6s;
+    }
+
+    .smoke-puff-3 {
+      animation-delay: 1.2s;
+    }
+
+    @keyframes puffUp {
+      0% {
+        transform: translate(0, 0) scale(0.6);
+        opacity: 0.7;
+      }
+      100% {
+        transform: translate(-18px, -22px) scale(1.35);
+        opacity: 0;
+      }
+    }
+
+    /* Botones con respuesta táctil y relieve suave */
+    .btn-festive {
+      touch-action: manipulation;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-festive:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-festive:active {
+      transform: translateY(1px);
+    }
+
+    /* Respeto por usuarios que prefieren movimiento reducido */
+    @media (prefers-reduced-motion: reduce) {
+      .balloon, .flame, .train-mover, .smoke-puff {
+        animation: none !important;
+      }
+      .train-mover {
+        left: 24px;
+      }
+    }
+  </style>
+</head>
+<body class="relative flex flex-col min-h-screen">
+  <!-- Canvas para la lluvia de confeti -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Globos flotantes de fondo -->
+  <div class="balloons-layer" aria-hidden="true">
+    <div class="balloon" style="left: 6%; background: #ff6b6b; animation-duration: 19s; animation-delay: 0s;"></div>
+    <div class="balloon" style="left: 18%; background: #f5b942; width: 44px; height: 56px; animation-duration: 24s; animation-delay: 4s;"></div>
+    <div class="balloon" style="left: 34%; background: #2ec4b6; width: 50px; height: 64px; animation-duration: 21s; animation-delay: 9s;"></div>
+    <div class="balloon" style="left: 62%; background: #ff6b6b; width: 46px; height: 58px; animation-duration: 23s; animation-delay: 2s;"></div>
+    <div class="balloon" style="left: 78%; background: #2ec4b6; animation-duration: 20s; animation-delay: 7s;"></div>
+    <div class="balloon" style="left: 90%; background: #f5b942; width: 52px; height: 66px; animation-duration: 26s; animation-delay: 11s;"></div>
+  </div>
+
+  <!-- Guirnalda superior de banderines SVG -->
+  <header class="relative z-10 w-full overflow-hidden pointer-events-none select-none" aria-hidden="true">
+    <svg viewBox="0 0 1200 105" class="w-full h-16 sm:h-20 md:h-24" preserveAspectRatio="xMidYMin slice">
+      <!-- Cuerda principal -->
+      <path d="M-10,12 Q300,72 600,26 T1210,14" fill="none" stroke="rgba(255,250,240,0.45)" stroke-width="3" />
+      <!-- Banderines -->
+      <polygon points="35,21 90,31 54,78" fill="#ff6b6b" />
+      <polygon points="105,34 162,42 126,89" fill="#f5b942" />
+      <polygon points="178,44 236,50 202,96" fill="#2ec4b6" />
+      <polygon points="252,51 312,53 280,100" fill="#fffaf0" />
+      <polygon points="328,53 386,51 358,98" fill="#ff6b6b" />
+      <polygon points="402,49 462,44 434,92" fill="#f5b942" />
+      <polygon points="478,42 536,34 510,82" fill="#2ec4b6" />
+      <polygon points="552,32 612,24 584,74" fill="#ff6b6b" />
+      <polygon points="628,23 688,20 658,68" fill="#f5b942" />
+      <polygon points="704,21 764,25 732,74" fill="#2ec4b6" />
+      <polygon points="780,26 840,34 806,82" fill="#fffaf0" />
+      <polygon points="856,35 914,42 882,89" fill="#ff6b6b" />
+      <polygon points="930,42 990,46 958,93" fill="#f5b942" />
+      <polygon points="1006,45 1066,42 1034,90" fill="#2ec4b6" />
+      <polygon points="1082,40 1140,31 1110,79" fill="#ff6b6b" />
+    </svg>
+  </header>
+
+  <!-- Contenedor principal centrado -->
+  <main class="relative z-10 flex-1 flex items-center justify-center px-4 py-6 sm:py-10">
+
+    <!-- PANTALLA 1: INICIO DE SESIÓN (BLOQUEADA) -->
+    <section id="login-screen" class="w-full max-w-md screen-enter" aria-labelledby="login-title">
+      <div id="login-card" class="bg-[#fffaf0] text-[#24304a] rounded-3xl shadow-2xl border-2 border-[#f5b942]/60 p-7 sm:p-9 relative overflow-hidden">
+        <!-- Detalles decorativos en las esquinas -->
+        <div class="absolute -top-10 -right-10 w-28 h-28 rounded-full bg-[#2ec4b6]/15 pointer-events-none"></div>
+        <div class="absolute -bottom-10 -left-10 w-28 h-28 rounded-full bg-[#ff6b6b]/15 pointer-events-none"></div>
+
+        <!-- Ícono de regalo SVG -->
+        <div class="relative z-10 mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-[#ff6b6b]/15 to-[#f5b942]/25 flex items-center justify-center mb-5 shadow-inner">
+          <svg viewBox="0 0 64 64" class="w-12 h-12" aria-hidden="true">
+            <rect x="10" y="26" width="44" height="28" rx="4" fill="#ff6b6b" />
+            <rect x="8" y="20" width="48" height="10" rx="3" fill="#ff8585" />
+            <rect x="28" y="20" width="8" height="34" fill="#f5b942" />
+            <rect x="10" y="36" width="44" height="6" fill="#f5b942" />
+            <path d="M32 20 C24 8, 13 10, 17 18 C19 22, 26 21, 32 20 Z" fill="#2ec4b6" />
+            <path d="M32 20 C40 8, 51 10, 47 18 C45 22, 38 21, 32 20 Z" fill="#2ec4b6" />
+            <circle cx="32" cy="19" r="3.5" fill="#f5b942" />
+          </svg>
+        </div>
+
+        <div class="relative z-10 text-center mb-7">
+          <h1 id="login-title" class="text-2xl sm:text-3xl font-bold text-[#1b2a4a] mb-2">
+            ¡Una sorpresa te espera!
+          </h1>
+          <p class="text-sm sm:text-base text-[#4a5568]">
+            Ingresá la contraseña para abrir tu mensaje
+          </p>
+        </div>
+
+        <form id="login-form" class="relative z-10 space-y-5" novalidate>
+          <div>
+            <label for="password-input" class="block text-sm font-bold text-[#1b2a4a] mb-2">
+              Contraseña
+            </label>
+            <div class="relative">
+              <input
+                id="password-input"
+                type="password"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="••••"
+                aria-describedby="login-error"
+                class="w-full rounded-xl border-2 border-[#cbd5e1] bg-white px-4 py-3 pr-12 text-lg tracking-widest text-[#1b2a4a] placeholder:text-[#94a3b8] focus:outline-none focus:border-[#2ec4b6] focus:ring-4 focus:ring-[#2ec4b6]/20 transition"
+                required
+              />
+              <button
+                type="button"
+                id="toggle-password"
+                aria-label="Mostrar contraseña"
+                aria-pressed="false"
+                class="absolute inset-y-0 right-0 flex items-center justify-center w-12 text-[#64748b] hover:text-[#1b2a4a] focus:outline-none focus:text-[#2ec4b6] rounded-r-xl"
+              >
+                <!-- Ícono ojo abierto -->
+                <svg id="eye-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <!-- Ícono ojo tachado -->
+                <svg id="eye-closed" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                </svg>
+              </button>
+            </div>
+            <p id="login-error" role="alert" aria-live="polite" class="min-h-[1.25rem] mt-2 text-sm font-bold text-[#dc2626]"></p>
+          </div>
+
+          <button
+            type="submit"
+            class="btn-festive w-full rounded-xl bg-gradient-to-r from-[#ff6b6b] to-[#f59e0b] text-white font-festive font-semibold text-lg py-3.5 shadow-lg shadow-[#ff6b6b]/30 hover:opacity-95 focus:outline-none focus:ring-4 focus:ring-[#f5b942]/45"
+          >
+            Abrir sorpresa
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- PANTALLA 2: MENSAJE DESBLOQUEADO -->
+    <section id="message-screen" class="hidden w-full max-w-2xl" aria-labelledby="card-title">
+      <article class="bg-[#fffaf0] text-[#24304a] rounded-3xl shadow-2xl border-2 border-[#f5b942] overflow-hidden relative">
+        <!-- Franja superior festiva -->
+        <div class="h-2.5 w-full bg-gradient-to-r from-[#ff6b6b] via-[#f5b942] to-[#2ec4b6]"></div>
+
+        <div class="p-6 sm:p-10">
+          <!-- Encabezado con fecha y torta SVG animada -->
+          <div class="flex flex-col items-center text-center mb-6">
+            <div class="inline-flex items-center gap-1.5 rounded-full bg-[#ff6b6b]/15 border border-[#ff6b6b]/30 px-3.5 py-1 text-xs sm:text-sm font-bold tracking-wider text-[#c53030] mb-2">
+              <span aria-hidden="true">🎂</span> 21/12/2026
+            </div>
+
+            <svg viewBox="0 0 120 96" class="w-28 h-24 mb-2" aria-hidden="true">
+              <!-- Plato -->
+              <ellipse cx="60" cy="86" rx="46" ry="7" fill="#cbd5e1" />
+              <!-- Piso inferior -->
+              <rect x="20" y="56" width="80" height="28" rx="6" fill="#ff6b6b" />
+              <path d="M20,62 Q30,72 40,62 T60,62 T80,62 T100,62 L100,56 L20,56 Z" fill="#fffaf0" />
+              <!-- Piso superior -->
+              <rect x="32" y="34" width="56" height="24" rx="5" fill="#2ec4b6" />
+              <path d="M32,40 Q41,49 50,40 T69,40 T88,40 L88,34 L32,34 Z" fill="#f5b942" />
+              <!-- Velitas -->
+              <rect x="44" y="18" width="6" height="16" rx="2" fill="#fffaf0" stroke="#cbd5e1" stroke-width="1" />
+              <rect x="57" y="14" width="6" height="20" rx="2" fill="#ff6b6b" />
+              <rect x="70" y="18" width="6" height="16" rx="2" fill="#fffaf0" stroke="#cbd5e1" stroke-width="1" />
+              <!-- Llamas animadas -->
+              <path class="flame" d="M47,6 C43,12 43,17 47,18 C51,17 51,12 47,6 Z" fill="#f59e0b" />
+              <path class="flame flame-delay-1" d="M60,2 C56,8 56,13 60,14 C64,13 64,8 60,2 Z" fill="#f59e0b" />
+              <path class="flame flame-delay-2" d="M73,6 C69,12 69,17 73,18 C77,17 77,12 73,6 Z" fill="#f59e0b" />
+              <circle cx="47" cy="14" r="2" fill="#fef08a" />
+              <circle cx="60" cy="10" r="2" fill="#fef08a" />
+              <circle cx="73" cy="14" r="2" fill="#fef08a" />
+            </svg>
+
+            <h1 id="card-title" class="text-3xl sm:text-4xl font-bold text-[#1b2a4a]">¡Hola, Vito!</h1>
+            <p class="font-festive text-xl sm:text-2xl font-semibold text-[#e05252] mt-1">¡Muy feliz cumpleaños!</p>
+          </div>
+
+          <!-- Carta corregida -->
+          <div class="bg-white/80 rounded-2xl border border-[#f5b942]/35 p-5 sm:p-7 shadow-inner space-y-4 text-base sm:text-lg leading-relaxed text-[#24304a]">
+            <p>
+              Espero que la pases bien y, como vos organizás el comienzo de tu año en el día de tu cumpleaños, te deseo un año feliz y sin problemas. Ojalá que se nos dé la de viajar más, y en especial a Córdoba, así vamos a tomar los trenes y recorrerlos de punta a punta.
+            </p>
+            <p class="font-semibold text-[#1b2a4a]">¡Te quiero mucho!</p>
+            <div class="flex justify-end pt-2 border-t border-[#f5b942]/25">
+              <p class="text-right font-festive text-xl font-bold text-[#1b2a4a]">Valentín</p>
+            </div>
+          </div>
+
+          <!-- Trencito animado rumbo a Córdoba -->
+          <div class="train-scene mt-6" aria-hidden="true">
+            <div class="train-track"></div>
+            <div class="train-mover">
+              <svg viewBox="0 0 210 58" width="210" height="58" class="block overflow-visible">
+                <!-- Humo animado de la chimenea -->
+                <circle class="smoke-puff" cx="171" cy="7" r="4.5" fill="#94a3b8" />
+                <circle class="smoke-puff smoke-puff-2" cx="168" cy="5" r="5.5" fill="#cbd5e1" />
+                <circle class="smoke-puff smoke-puff-3" cx="173" cy="7" r="4" fill="#94a3b8" />
+
+                <!-- Enganche entre vagón y locomotora -->
+                <rect x="80" y="43" width="16" height="4" rx="1" fill="#475569" />
+
+                <!-- Vagón de pasajeros -->
+                <rect x="5" y="16" width="80" height="5" rx="2.5" fill="#f5b942" />
+                <rect x="8" y="20" width="74" height="26" rx="4" fill="#2ec4b6" />
+                <rect x="8" y="38" width="74" height="4" fill="#1b2a4a" opacity="0.18" />
+                <!-- Ventanillas del vagón -->
+                <rect x="16" y="25" width="15" height="11" rx="2" fill="#fffaf0" />
+                <rect x="18" y="27" width="11" height="7" rx="1" fill="#bae6fd" />
+                <rect x="37" y="25" width="15" height="11" rx="2" fill="#fffaf0" />
+                <rect x="39" y="27" width="11" height="7" rx="1" fill="#bae6fd" />
+                <rect x="58" y="25" width="15" height="11" rx="2" fill="#fffaf0" />
+                <rect x="60" y="27" width="11" height="7" rx="1" fill="#bae6fd" />
+                <!-- Chasis y ruedas del vagón -->
+                <rect x="6" y="44" width="78" height="5" rx="2" fill="#475569" />
+                <circle cx="24" cy="50" r="7" fill="#ff6b6b" stroke="#1b2a4a" stroke-width="2.5" />
+                <circle cx="24" cy="50" r="2" fill="#fffaf0" />
+                <circle cx="66" cy="50" r="7" fill="#ff6b6b" stroke="#1b2a4a" stroke-width="2.5" />
+                <circle cx="66" cy="50" r="2" fill="#fffaf0" />
+
+                <!-- Locomotora -->
+                <!-- Cabina -->
+                <rect x="92" y="12" width="46" height="5" rx="2" fill="#1b2a4a" />
+                <rect x="96" y="16" width="38" height="30" rx="3" fill="#ff6b6b" />
+                <rect x="104" y="21" width="22" height="12" rx="2" fill="#fffaf0" />
+                <rect x="106" y="23" width="18" height="8" rx="1" fill="#bae6fd" />
+                <!-- Caldera y chimenea -->
+                <rect x="134" y="24" width="52" height="22" rx="3" fill="#1b2a4a" />
+                <rect x="150" y="24" width="5" height="22" fill="#f5b942" />
+                <rect x="166" y="12" width="10" height="12" fill="#1b2a4a" />
+                <rect x="164" y="10" width="14" height="4" rx="1" fill="#f5b942" />
+                <!-- Luz delantera y paragolpes -->
+                <rect x="186" y="31" width="4" height="8" rx="1" fill="#f5b942" />
+                <polygon points="186,40 198,49 186,49" fill="#ff6b6b" />
+                <!-- Chasis y ruedas de la locomotora -->
+                <rect x="94" y="44" width="94" height="5" rx="2" fill="#475569" />
+                <circle cx="112" cy="49" r="8" fill="#f5b942" stroke="#1b2a4a" stroke-width="2.5" />
+                <circle cx="112" cy="49" r="2.5" fill="#1b2a4a" />
+                <circle cx="144" cy="50" r="7" fill="#f5b942" stroke="#1b2a4a" stroke-width="2.5" />
+                <circle cx="144" cy="50" r="2" fill="#1b2a4a" />
+                <circle cx="170" cy="50" r="7" fill="#f5b942" stroke="#1b2a4a" stroke-width="2.5" />
+                <circle cx="170" cy="50" r="2" fill="#1b2a4a" />
+                <rect x="112" y="48.5" width="58" height="3" rx="1.5" fill="#fffaf0" opacity="0.9" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Botón para volver a la pantalla de inicio de sesión -->
+          <div class="mt-6 flex justify-center">
+            <button
+              type="button"
+              id="btn-logout"
+              class="text-sm font-semibold text-[#64748b] hover:text-[#1b2a4a] underline underline-offset-4 transition focus:outline-none focus:ring-2 focus:ring-[#2ec4b6] rounded px-3 py-2"
+            >
+              Cerrar sesión
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      // Contraseña esperada para desbloquear la tarjeta
+      const PASSWORD_CORRECTA = "1712";
+
+      // Referencias a los elementos del DOM
+      const loginScreen = document.getElementById("login-screen");
+      const loginCard = document.getElementById("login-card");
+      const loginForm = document.getElementById("login-form");
+      const passwordInput = document.getElementById("password-input");
+      const togglePassword = document.getElementById("toggle-password");
+      const eyeOpen = document.getElementById("eye-open");
+      const eyeClosed = document.getElementById("eye-closed");
+      const loginError = document.getElementById("login-error");
+      const messageScreen = document.getElementById("message-screen");
+      const btnLogout = document.getElementById("btn-logout");
+
+      /**
+       * Alterna entre ocultar y mostrar la contraseña escrita.
+       */
+      if (togglePassword && passwordInput && eyeOpen && eyeClosed) {
+        togglePassword.addEventListener("click", () => {
+          const oculta = passwordInput.type === "password";
+          passwordInput.type = oculta ? "text" : "password";
+          eyeOpen.classList.toggle("hidden", oculta);
+          eyeClosed.classList.toggle("hidden", !oculta);
+          togglePassword.setAttribute("aria-label", oculta ? "Ocultar contraseña" : "Mostrar contraseña");
+          togglePassword.setAttribute("aria-pressed", String(oculta));
+          passwordInput.focus();
+        });
+      }
+
+      /**
+       * Limpia el mensaje de error apenas la persona vuelve a escribir.
+       */
+      if (passwordInput && loginError) {
+        passwordInput.addEventListener("input", () => {
+          if (loginError.textContent) {
+            loginError.textContent = "";
+          }
+        });
+      }
+
+      /**
+       * Reinicia una clase de animación CSS para poder volver a reproducirla.
+       */
+      function reiniciarAnimacion(elemento, nombreClase) {
+        if (!elemento) return;
+        elemento.classList.remove(nombreClase);
+        void elemento.offsetWidth;
+        elemento.classList.add(nombreClase);
+      }
+
+      /**
+       * Valida la contraseña al enviar el formulario y desbloquea el mensaje.
+       */
+      if (loginForm && passwordInput && loginError && loginScreen && messageScreen) {
+        loginForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const ingresada = passwordInput.value.trim();
+
+          if (ingresada === PASSWORD_CORRECTA) {
+            loginError.textContent = "";
+            loginScreen.classList.add("hidden");
+            messageScreen.classList.remove("hidden");
+            reiniciarAnimacion(messageScreen, "screen-enter");
+            lanzarConfeti(150);
+          } else {
+            loginError.textContent = "Contraseña incorrecta. Probá de nuevo.";
+            reiniciarAnimacion(loginCard, "animate-shake");
+            passwordInput.focus();
+            passwordInput.select();
+          }
+        });
+      }
+
+      /**
+       * Vuelve a bloquear la tarjeta y limpia el campo de contraseña.
+       */
+      if (btnLogout && passwordInput && eyeOpen && eyeClosed && togglePassword && loginError && messageScreen && loginScreen) {
+        btnLogout.addEventListener("click", () => {
+          passwordInput.value = "";
+          passwordInput.type = "password";
+          eyeOpen.classList.remove("hidden");
+          eyeClosed.classList.add("hidden");
+          togglePassword.setAttribute("aria-label", "Mostrar contraseña");
+          togglePassword.setAttribute("aria-pressed", "false");
+          loginError.textContent = "";
+
+          messageScreen.classList.add("hidden");
+          loginScreen.classList.remove("hidden");
+          reiniciarAnimacion(loginScreen, "screen-enter");
+          passwordInput.focus();
+        });
+      }
+
+      // -------------------------------------------
+      // Lluvia de confeti en HTML5 Canvas (alta DPI)
+      // -------------------------------------------
+      const canvas = document.getElementById("confetti-canvas");
+      let ctx = null;
+
+      try {
+        ctx = canvas ? canvas.getContext("2d") : null;
+      } catch (error) {
+        console.error("No se pudo inicializar el canvas de confeti:", error);
+      }
+
+      const COLORES = ["#ff6b6b", "#f5b942", "#2ec4b6", "#fffaf0", "#60a5fa", "#fb7185"];
+      let particulas = [];
+      let animacionId = null;
+      let anchoLogico = window.innerWidth;
+      let altoLogico = window.innerHeight;
+
+      /**
+       * Ajusta el tamaño del canvas al viewport y a la densidad de píxeles del dispositivo.
+       */
+      function ajustarCanvas() {
+        if (!canvas || !ctx) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        anchoLogico = window.innerWidth;
+        altoLogico = window.innerHeight;
+        canvas.width = Math.floor(anchoLogico * dpr);
+        canvas.height = Math.floor(altoLogico * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      /**
+       * Genera una partícula individual de confeti con física aleatoria.
+       */
+      function crearParticula() {
+        return {
+          x: Math.random() * anchoLogico,
+          y: -20 - Math.random() * (altoLogico * 0.35),
+          w: 7 + Math.random() * 8,
+          h: 5 + Math.random() * 10,
+          color: COLORES[Math.floor(Math.random() * COLORES.length)],
+          vx: (Math.random() - 0.5) * 4.2,
+          vy: 2.6 + Math.random() * 4.2,
+          rot: Math.random() * 360,
+          vrot: (Math.random() - 0.5) * 10,
+          opacity: 1
+        };
+      }
+
+      /**
+       * Agrega una nueva ráfaga de confeti e inicia el bucle si estaba detenido.
+       */
+      function lanzarConfeti(cantidad = 120) {
+        if (!ctx) return;
+        try {
+          for (let i = 0; i < cantidad; i++) {
+            particulas.push(crearParticula());
+          }
+          if (!animacionId) {
+            animarConfeti();
+          }
+        } catch (error) {
+          console.error("Error al lanzar confeti:", error);
+        }
+      }
+
+      /**
+       * Actualiza y dibuja cada fotograma de la animación de confeti.
+       */
+      function animarConfeti() {
+        if (!ctx) return;
+        try {
+          ctx.clearRect(0, 0, anchoLogico, altoLogico);
+          particulas = particulas.filter((p) => p.y < altoLogico + 30 && p.opacity > 0.02);
+
+          for (const p of particulas) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.045;
+            p.rot += p.vrot;
+
+            if (p.y > altoLogico * 0.78) {
+              p.opacity -= 0.018;
+            }
+
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.globalAlpha = Math.max(0, p.opacity);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          }
+
+          if (particulas.length > 0) {
+            animacionId = window.requestAnimationFrame(animarConfeti);
+          } else {
+            ctx.clearRect(0, 0, anchoLogico, altoLogico);
+            animacionId = null;
+          }
+        } catch (error) {
+          console.error("Error durante la animación de confeti:", error);
+          animacionId = null;
+        }
+      }
+
+      // Inicialización segura del canvas y disparo automático al cargar
+      ajustarCanvas();
+      window.addEventListener("resize", ajustarCanvas);
+
+      if (document.readyState === "complete") {
+        lanzarConfeti(120);
+      } else {
+        window.addEventListener("load", () => {
+          lanzarConfeti(120);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
